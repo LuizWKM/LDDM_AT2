@@ -32,7 +32,7 @@ fun defaultBaseUrl(): String {
     val platformName = getPlatform().name
     return if (platformName.contains("Android", ignoreCase = true)) {
         // Android Emulator -> host machine
-        "http://10.103.128.89:8080"
+        "http://10.0.2.2:8080"
     } else {
         "http://localhost:8080"
     }

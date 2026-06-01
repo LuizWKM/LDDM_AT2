@@ -34,11 +34,25 @@ fun Application.module() {
 
         route("/items") {
             get {
+                application.log.info("GET /items")
                 call.respond(InventoryStore.list())
             }
 
             post {
-                val request = call.receive<CreateInventoryItemRequest>()
+                val request = try {
+                    call.receive<CreateInventoryItemRequest>()
+                } catch (e: io.ktor.server.plugins.ContentTransformationException) {
+                    application.log.warn("POST /items com body inválido ou Content-Type incorreto")
+                    call.respond(
+                        HttpStatusCode.BadRequest,
+                        mapOf(
+                            "error" to "Body inválido. Envie JSON com Content-Type: application/json",
+                        ),
+                    )
+                    return@post
+                }
+
+                application.log.info("POST /items (name='${request.name}', quantity=${request.quantity})")
                 val trimmedName = request.name.trim()
                 if (trimmedName.isBlank()) {
                     call.respond(HttpStatusCode.BadRequest, mapOf("error" to "name não pode ser vazio"))
